@@ -1,0 +1,72 @@
+![variance-bridge | Roastery profit rises from 13,600 to 15,670](bridge.svg)
+
+# variance-bridge
+
+**Explain the gap between budget and actual profit.** Give this Python CLI two CSVs and get an Excel workbook for review, Markdown for the monthly close, and JSON for your pipeline. Everything runs locally.
+
+[Read the sample report](bridge.md) · [Download the workbook](https://github.com/HasnainKhelil/variance-bridge/raw/main/bridge.xlsx) · [Budget](budget.csv) · [Actual](actual.csv)
+
+## Try it with a coffee roastery
+
+Use Python 3.10+ in a virtual environment.
+
+```sh
+python -m pip install https://github.com/HasnainKhelil/variance-bridge/archive/refs/heads/main.zip
+variance-bridge --demo -o roastery
+```
+
+Open `roastery/bridge.xlsx`. **Why did profit beat plan by 2,070 when prices worked against us?** In Item detail, filter to sales. Customers bought 50% Reserve instead of the planned 40%. That shift added 1,100 at standard prices. The cheaper bean mix added another 90, but using 50 extra kilos cost 270.
+
+## Run a close
+
+```sh
+variance-bridge budget.csv actual.csv -o close-dec
+variance-bridge budget.csv actual.csv --json > results.json
+```
+
+Standard output defaults to Markdown. Use a new or empty folder for each export. Invalid inputs exit with code 2. JSON includes `summary` and `rows`, with monetary amounts in **integer cents**.
+
+```python
+from variance_bridge import analyze, summary, excel
+
+rows = analyze("budget.csv", "actual.csv")
+print(summary(rows)["Yield"])  # -27000 cents in the sample
+excel(rows, "review.xlsx")
+```
+
+### CSV contract
+
+```csv
+category,item,quantity,rate,output
+sales,Classic,600,20,
+material,Arabica,700,6,1000
+labor,Roasting,200,20,1000
+overhead,Machine,100,10,1000
+```
+
+- Match each category and item once in each UTF-8 file. Row order can change. Omit unused categories. For a new item, give it zero budget quantity and a standard rate.
+- Use one currency and nonnegative decimals with up to 15 integer and 8 fractional digits. Enter costs as positive inputs. Keep amounts within Excel's 15 significant digits for workbook accuracy.
+- Sales uses units sold and selling price. Leave output blank. Materials use inputs consumed, labor uses hours, and variable overhead uses driver units. Repeat total production output on every cost row in each category. Budget output must be positive.
+- Run one comparable sales pool and one material recipe per analysis. Use a common unit within each pool and positive total budget quantities. Separate unrelated recipes into different runs. Fixed overhead absorption and inventory timing are outside this model.
+
+## Check the math
+
+Revenue adds to profit and costs reduce it. Positive changes are favorable. Profit here covers only the supplied lines.
+
+| Driver | How the calculation works |
+| --- | --- |
+| Price | Actual quantity times the change in selling price or input rate, reversing the sign for costs |
+| Volume | Sales unit growth at budget mix and prices, less the standard cost of production growth |
+| Mix | Actual quantity less the actual pool total allocated in budget proportions, valued at signed standard rates for sales and materials |
+| Yield | Standard material allowed for actual output less actual total material at budget mix, valued at standard cost |
+| Efficiency | Allowed hours or overhead driver units less actual usage, times the standard rate |
+
+Allowed input equals budget input times actual output divided by budget output. Material mix and yield together explain usage. Adding a second material efficiency line would count it twice.
+
+The engine uses exact fractions. Each item benchmark is rounded to cents with ties to even before taking differences. This keeps **budget + five effects = actual** even for repeating mix ratios. The workbook is a snapshot. Edit the CSVs and rerun to update it.
+
+## Contributing
+
+Install from a checkout with `python -m pip install -e .` and run `python -m unittest -v`. Include a small synthetic CSV pair and hand-calculated expected effects for changes to the model. Keep real company data out of issues and pull requests.
+
+[MIT license](LICENSE)

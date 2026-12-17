@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 425" font-family="Arial,sans-serif">
+<rect width="1120" height="425" rx="22" fill="#0b2031"/>
+<g fill="#60ead0"><path d="M50 75V51h10v24zm16-8V39h10v28zm16-10V29h10v28z"/>
+<text x="110" y="68" font-size="42" font-weight="bold" fill="white">variance-bridge</text>
+<text x="1060" text-anchor="end" y="48" font-size="17" letter-spacing="3">ROASTERY / PROFIT</text>
+<text x="1060" text-anchor="end" y="92" font-weight="bold" font-size="38">+2,070</text></g>
+<text x="50" y="106" font-size="21" fill="#adc5d7">Budget to actual in five drivers</text>
+<path d="M45 347H1075" stroke="#456077"/>
+<rect x="58" y="314" width="110" height="33" rx="2" fill="#92bafa"/>
+<path d="M168 314h38" stroke="#afc4d6" stroke-dasharray="4 3"/>
+<g text-anchor="middle" font-size="21"><text x="113" y="301" fill="#92bafa" font-weight="bold">13,600</text><text x="113" y="377" fill="white">Budget</text></g>
+<rect x="206" y="314" width="110" height="3.3000000000000114" rx="2" fill="#ff947e"/>
+<path d="M316 317.3h38" stroke="#afc4d6" stroke-dasharray="4 3"/>
+<g text-anchor="middle" font-size="21"><text x="261" y="301" fill="#ff947e" font-weight="bold">-60</text><text x="261" y="377" fill="white">Price</text></g>
+<rect x="354" y="242.5" width="110" height="74.80000000000001" rx="2" fill="#60ead0"/>
+<path d="M464 242.5h38" stroke="#afc4d6" stroke-dasharray="4 3"/>
+<g text-anchor="middle" font-size="21"><text x="409" y="229.5" fill="#60ead0" font-weight="bold">+1,360</text><text x="409" y="377" fill="white">Volume</text></g>
+<rect x="502" y="177.05" width="110" height="65.44999999999999" rx="2" fill="#60ead0"/>
+<path d="M612 177.05h38" stroke="#afc4d6" stroke-dasharray="4 3"/>
+<g text-anchor="middle" font-size="21"><text x="557" y="164.05" fill="#60ead0" font-weight="bold">+1,190</text><text x="557" y="377" fill="white">Mix</text></g>
+<rect x="650" y="177.05" width="110" height="14.849999999999994" rx="2" fill="#ff947e"/>
+<path d="M760 191.9h38" stroke="#afc4d6" stroke-dasharray="4 3"/>
+<g text-anchor="middle" font-size="21"><text x="705" y="164.05" fill="#ff947e" font-weight="bold">-270</text><text x="705" y="377" fill="white">Yield</text></g>
+<rect x="798" y="191.9" width="110" height="8.25" rx="2" fill="#ff947e"/>
+<path d="M908 200.15h38" stroke="#afc4d6" stroke-dasharray="4 3"/>
+<g text-anchor="middle" font-size="21"><text x="853" y="178.9" fill="#ff947e" font-weight="bold">-150</text><text x="853" y="377" fill="white">Efficiency</text></g>
+<rect x="946" y="200.15" width="110" height="146.85" rx="2" fill="#92bafa"/>
+
+<g text-anchor="middle" font-size="21"><text x="1001" y="187.15" fill="#92bafa" font-weight="bold">15,670</text><text x="1001" y="377" fill="white">Actual</text></g>
+<text x="50" y="408" fill="#adc5d7" font-size="14">Baseline 13,000   /   Example data in currency units</text></svg>

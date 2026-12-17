@@ -1,0 +1,7 @@
+category,item,quantity,rate,output
+sales,Classic,600,20,
+sales,Reserve,400,30,
+material,Arabica,700,6,1000
+material,Robusta,300,4,1000
+labor,Roasting,200,20,1000
+overhead,Machine,100,10,1000
