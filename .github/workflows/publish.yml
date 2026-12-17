@@ -6,27 +6,43 @@ permissions:
 jobs:
   build:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    env:
+      VB_UI_TEST: '1'
+      PYTHONUTF8: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python -m pip install build twine .
+      - run: python -m pip install build twine pyinstaller .
       - run: python -m unittest -v
-      - run: python -m build
-      - run: python -m twine check --strict dist/*
-      - run: |
-          python -m pip install --force-reinstall --no-deps dist/*.whl
-          cd "$RUNNER_TEMP"
-          variance-bridge --demo -o sample
+      - run: python -m build --outdir packages
+      - run: python -m twine check --strict packages/*
+      - run: python -m PyInstaller --windowed --onedir --collect-all tkinterdnd2 --name VarianceBridge variance_desktop.py
+      - name: Build and test the Windows installer
+        run: |
+          $compiler = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $compiler)) { choco install innosetup -y --no-progress }
+          & $compiler setup.iss
+          if ($LASTEXITCODE) { throw 'Installer build failed' }
+          $setup = (Get-ChildItem release/*.exe).FullName
+          $install = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($install.ExitCode) { throw 'Install failed' }
+          $exe = "$env:LOCALAPPDATA\Programs\VarianceBridge\VarianceBridge.exe"
+          $app = Start-Process $exe -ArgumentList '--self-test' -PassThru
+          if (!$app.WaitForExit(60000) -or $app.ExitCode) { throw 'Installed GUI test failed' }
+          (Get-FileHash $setup).Hash | Set-Content release/SHA256.txt
       - uses: actions/upload-artifact@v4
         with:
           name: packages
-          path: dist/
-          if-no-files-found: error
+          path: packages/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: release/
   publish:
     needs: build
     runs-on: ubuntu-latest
@@ -43,13 +59,28 @@ jobs:
     needs: publish
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: |
           for i in {1..10}; do
-            python -m pip install --no-cache-dir variance-bridge==0.1.0 && break
+            python -m pip install --no-cache-dir variance-bridge==0.2.0 && break
             sleep 10
           done
           variance-bridge --demo -o report
           test -s report/bridge.xlsx && test -s report/bridge.md
+          command -v variance-bridge-gui
+  release:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer
+          path: release/
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.2.0 release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Variance Bridge 0.2.0 | Windows desktop' --notes 'Download the unsigned Windows x64 setup below. The installer adds Start menu and desktop shortcuts. Compare the installer SHA-256 with SHA256.txt. Explore the demo or drop two CSVs, select a waterfall bar to inspect items, switch themes and export Excel, PDF or Markdown. Python users can run pip install -U variance-bridge and launch variance-bridge-gui.'
