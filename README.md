@@ -1,10 +1,10 @@
-![variance-bridge | Roastery profit rises from 13,600 to 15,670](bridge.svg)
+![variance-bridge | Roastery profit rises from 13,600 to 15,670](https://raw.githubusercontent.com/HasnainKhelil/variance-bridge/main/bridge.svg)
 
 # variance-bridge
 
 **Explain the gap between budget and actual profit.** Give this Python CLI two CSVs and get an Excel workbook for review, Markdown for the monthly close, and JSON for your pipeline. Everything runs locally.
 
-[Read the sample report](bridge.md) · [Download the workbook](https://github.com/HasnainKhelil/variance-bridge/raw/main/bridge.xlsx) · [Budget](budget.csv) · [Actual](actual.csv)
+[Read the sample report](https://github.com/HasnainKhelil/variance-bridge/blob/main/bridge.md) · [Download the workbook](https://github.com/HasnainKhelil/variance-bridge/raw/main/bridge.xlsx) · [Budget](https://github.com/HasnainKhelil/variance-bridge/blob/main/budget.csv) · [Actual](https://github.com/HasnainKhelil/variance-bridge/blob/main/actual.csv)
 
 ## Try it with a coffee roastery
 
@@ -69,4 +69,4 @@ The engine uses exact fractions. Each item benchmark is rounded to cents with ti
 
 Install from a checkout with `python -m pip install -e .` and run `python -m unittest -v`. Include a small synthetic CSV pair and hand-calculated expected effects for changes to the model. Keep real company data out of issues and pull requests.
 
-[MIT license](LICENSE)
+[MIT license](https://github.com/HasnainKhelil/variance-bridge/blob/main/LICENSE)

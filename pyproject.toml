@@ -16,3 +16,7 @@ variance-bridge = "variance_bridge:main"
 
 [tool.setuptools]
 py-modules = ["variance_bridge"]
+
+[project.urls]
+Repository = "https://github.com/HasnainKhelil/variance-bridge"
+Issues = "https://github.com/HasnainKhelil/variance-bridge/issues"
