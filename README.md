@@ -2,7 +2,26 @@
 
 # variance-bridge
 
-**Explain the gap between budget and actual profit.** Give this Python CLI two CSVs and get an Excel workbook for review, Markdown for the monthly close, and JSON for your pipeline. Everything runs locally.
+**Explain the gap between budget and actual profit.** Drop two CSVs into the desktop app or run the same analysis from Python and the CLI. Your data stays on your computer.
+
+## Windows desktop
+
+**[Download the Windows x64 installer](https://github.com/HasnainKhelil/variance-bridge/releases/download/v0.2.0/VarianceBridge-Setup-0.2.0.exe)** · [Release and checksum](https://github.com/HasnainKhelil/variance-bridge/releases/tag/v0.2.0)
+
+Run the per-user installer to create Start menu and desktop shortcuts. Python is bundled. The installer is unsigned. Check its SHA-256 against the release before running it.
+
+1. Open **Variance Bridge** to explore the roastery demo. Hover over a bar for running profit. Click it to rank items by impact.
+2. Drop one CSV on **Budget** and the other on **Actual**, or click to browse. The dashboard recalculates when both inputs are valid.
+3. Switch between light and dark mode. Export the full analysis to Excel or Markdown, or save a one-page PDF summary.
+
+### Install with Python
+
+```sh
+python -m pip install --upgrade variance-bridge
+variance-bridge-gui
+```
+
+The desktop command needs a graphical session and Tk. Some Linux distributions package Tk separately as python3-tk. The CLI works without a display.
 
 [Read the sample report](https://github.com/HasnainKhelil/variance-bridge/blob/main/bridge.md) · [Download the workbook](https://github.com/HasnainKhelil/variance-bridge/raw/main/bridge.xlsx) · [Budget](https://github.com/HasnainKhelil/variance-bridge/blob/main/budget.csv) · [Actual](https://github.com/HasnainKhelil/variance-bridge/blob/main/actual.csv)
 
@@ -11,7 +30,7 @@
 Use Python 3.10+ in a virtual environment.
 
 ```sh
-python -m pip install https://github.com/HasnainKhelil/variance-bridge/archive/refs/heads/main.zip
+python -m pip install variance-bridge
 variance-bridge --demo -o roastery
 ```
 
@@ -70,3 +89,4 @@ The engine uses exact fractions. Each item benchmark is rounded to cents with ti
 Install from a checkout with `python -m pip install -e .` and run `python -m unittest -v`. Include a small synthetic CSV pair and hand-calculated expected effects for changes to the model. Keep real company data out of issues and pull requests.
 
 [MIT license](https://github.com/HasnainKhelil/variance-bridge/blob/main/LICENSE)
+

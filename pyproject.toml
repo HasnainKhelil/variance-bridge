@@ -4,19 +4,23 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "variance-bridge"
-version = "0.1.0"
+version = "0.2.0"
 description = "Explain budget vs actual with a five-driver profit bridge"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["openpyxl>=3.1,<4"]
+dependencies = ["openpyxl>=3.1,<4", "tkinterdnd2>=0.4.2,<1", "reportlab>=4,<5"]
 keywords = ["fp&a", "variance-analysis", "accounting", "excel"]
 
 [project.scripts]
 variance-bridge = "variance_bridge:main"
 
 [tool.setuptools]
-py-modules = ["variance_bridge"]
+py-modules = ["variance_bridge", "variance_desktop"]
 
 [project.urls]
 Repository = "https://github.com/HasnainKhelil/variance-bridge"
 Issues = "https://github.com/HasnainKhelil/variance-bridge/issues"
+
+
+[project.gui-scripts]
+variance-bridge-gui = "variance_desktop:main"
