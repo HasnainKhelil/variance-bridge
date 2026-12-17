@@ -7,6 +7,7 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
+    timeout-minutes: 12
     env:
       VB_UI_TEST: '1'
       PYTHONUTF8: '1'
@@ -64,7 +65,7 @@ jobs:
           python-version: '3.12'
       - run: |
           for i in {1..10}; do
-            python -m pip install --no-cache-dir variance-bridge==0.2.0 && break
+            python -m pip install --no-cache-dir variance-bridge==0.3.0 && break
             sleep 10
           done
           variance-bridge --demo -o report
@@ -83,4 +84,4 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.2.0 release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Variance Bridge 0.2.0 | Windows desktop' --notes 'Download the unsigned Windows x64 setup below. The installer adds Start menu and desktop shortcuts. Compare the installer SHA-256 with SHA256.txt. Explore the demo or drop two CSVs, select a waterfall bar to inspect items, switch themes and export Excel, PDF or Markdown. Python users can run pip install -U variance-bridge and launch variance-bridge-gui.'
+          gh release create v0.3.0 release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Variance Bridge 0.3.0 | Flexible CSV imports' --notes 'Map custom columns and categories in the desktop app. Import CSVs with different headers, missing output, zero quantities and one-sided items. Existing dashboards and Excel layouts are preserved. Download the unsigned Windows x64 installer and compare its SHA-256 with SHA256.txt. Python users can run pip install -U variance-bridge.'
