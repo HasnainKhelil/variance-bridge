@@ -65,11 +65,13 @@ jobs:
           python-version: '3.12'
       - run: |
           for i in {1..10}; do
-            python -m pip install --no-cache-dir variance-bridge==0.3.0 && break
+            python -m pip install --no-cache-dir variance-bridge==0.4.0 && break
             sleep 10
           done
           variance-bridge --demo -o report
-          test -s report/bridge.xlsx && test -s report/bridge.md
+          test -s report/bridge.xlsx
+          test -s report/bridge.md
+          test -s report/bridge.pdf
           command -v variance-bridge-gui
   release:
     needs: verify
@@ -84,4 +86,4 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.3.0 release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Variance Bridge 0.3.0 | Flexible CSV imports' --notes 'Map custom columns and categories in the desktop app. Import CSVs with different headers, missing output, zero quantities and one-sided items. Existing dashboards and Excel layouts are preserved. Download the unsigned Windows x64 installer and compare its SHA-256 with SHA256.txt. Python users can run pip install -U variance-bridge.'
+          gh release create v0.4.0 release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Variance Bridge 0.4.0 | Flux review' --notes 'Review profit and margin by dimension, isolate FX and scope changes, flag material lines and export commentary with SHA-256 source hashes. Missing or inconsistent output now uses total sales quantity unless strict mode is selected. Download the unsigned Windows x64 installer and compare its SHA-256 with SHA256.txt. Python users can run pip install -U variance-bridge.'
