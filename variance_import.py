@@ -1,5 +1,7 @@
 """CSV resolution shared by the desktop, CLI and Python library."""
 import csv
+import io
+import hashlib
 import re
 from fractions import Fraction
 from pathlib import Path
@@ -58,18 +60,38 @@ def parse(lines, source, columns=None, mapper=None):
     if len(set(selected)) != len(selected) or not set(selected) <= set(names):
         raise ValueError(f"{source}: choose distinct columns")
     indexes = [names.index(chosen[k] or chosen["quantity"]) for k in FIELDS]
-    records = []
+    extras = {header(x): i for i, x in enumerate(names) if x not in selected}
+    if len(extras) != len(names) - len(selected):
+        raise ValueError(f"{source}: ambiguous extra column names")
+    records = Records()
+    records.dimensions = set(extras) - {"currency", "fx rate"}
+    records.columns = chosen
     for values in reader:
         if not values:
             continue
         where = f"{source}, line {reader.line_num}"
         if len(values) != len(names):
             raise ValueError(f"{where}: wrong number of columns")
-        records.append((where, *(values[i].strip() for i in indexes), chosen["output"] is None))
+        records.append((where, *(values[i].strip() for i in indexes), chosen["output"] is None,                        {k: values[i].strip() for k, i in extras.items()}))
     return records
 
 
-def classify(groups, categories=None, mapper=None):
+class Records(list):
+    pass
+
+
+class Ledger(dict):
+    """Preserve legacy quantity/rate/output tuples with provenance alongside."""
+    def __init__(self):
+        super().__init__()
+        self.info = {}
+        self.notes = []
+        self.errors = []
+        self.mapping = {}
+        self.source = None
+
+
+def classify(groups, categories=None, mapper=None, strict=False):
     known = ALIASES.copy()
     for name, target in (categories or {}).items():
         if norm(target) not in BUCKETS:
@@ -87,47 +109,77 @@ def classify(groups, categories=None, mapper=None):
         if any(choices.get(k) not in BUCKETS for k in unknown):
             raise ValueError("Choose a bucket for each category")
         known.update(choices)
-    return [convert(records, known) for records in groups]
+    shared = set.intersection(*(r.dimensions for r in groups))
+    return [convert(records, known, shared, strict) for records in groups]
 
 
-def convert(records, known):
-    data, outputs = {}, {}
-    for where, raw, item, qty, rate, output, inferred in records:
+def convert(records, known, shared, strict):
+    data = Ledger()
+    data.columns = records.columns
+    data.dimensions = records.dimensions
+    data.shared = shared
+    outputs = {}
+    for where, raw, item, qty, rate, output, inferred, extra in records:
         bucket = known[norm(raw)]
-        if not item.isprintable() or len(item) > 100 or (bucket, item) in data:
-            raise ValueError(f"{where}: invalid or duplicate item in {bucket}: {item!r}")
+        data.mapping[raw] = bucket
+        dims = {k: extra[k] for k in sorted(records.dimensions)}
+        key = (bucket, item) + tuple((k, dims[k]) for k in sorted(shared))
+        if not item.isprintable() or len(item) > 100 or key in data:
+            raise ValueError(f"{where}: invalid or duplicate item in this slice: {item!r}")
+        fx = extra.get("fx rate", "")
         if bucket == "sales":
             output = "0"
-        elif not output:
-            output, inferred = qty, True
+        elif inferred:
+            output = ""
         if not all(re.fullmatch(r"[0-9]{1,15}(?:\.[0-9]{1,8})?", x)
-                   for x in (qty, rate, output)):
+                   for x in (qty, rate, output or "0", fx or "1")):
             raise ValueError(f"{where}: expected nonnegative decimal inputs")
-        out = Fraction(output)
-        if not inferred and outputs.setdefault(bucket, out) != out:
-            raise ValueError(f"{where}: inconsistent explicit output within {bucket}")
-        data[bucket, item] = Fraction(qty), Fraction(rate), out
+        if fx and not Fraction(fx):
+            raise ValueError(f"{where}: FX rate must be positive")
+        out = Fraction(output) if output else None
+        if out is not None:
+            outputs.setdefault(bucket, set()).add(out)
+        data[key] = Fraction(qty), Fraction(rate), out
+        data.info[key] = dict(dims=dims, fx=Fraction(fx) if fx else None,
+                              currency=extra.get("currency", "").upper(), raw=raw, line=where)
+    sales = sum((v[0] for k, v in data.items() if k[0]=="sales"), Fraction())
+    for key, (q, price, out) in data.items():
+        inconsistent = len(outputs.get(key[0], ())) > 1
+        if out is None or inconsistent:
+            reason = "inconsistent" if inconsistent else "missing"
+            issue = f"{data.info[key]['line']} ({key[0]}, {key[1]}): {reason} output"
+            data.errors.append(issue)
+            data.notes.append(f"{issue}. Used file sales quantity {sales}.")
+            data[key] = q, price, sales
+    if strict and data.errors:
+        raise ValueError(data.errors[0])
     return data
 
 
-def read_rows(lines, *, categories=None, columns=None):
-    return classify([parse(lines, "CSV", columns)], categories)[0]
+def read_rows(lines, *, categories=None, columns=None, strict=False):
+    return classify([parse(lines, "CSV", columns)], categories, strict=strict)[0]
 
 
 def load_pair(budget, actual, *, categories=None, budget_columns=None, actual_columns=None,
-              column_mapper=None, category_mapper=None):
-    groups = []
+              column_mapper=None, category_mapper=None, strict=False, demo=False):
+    groups, sources = [], []
     for role, path, columns in (("Budget", budget, budget_columns),
                                 ("Actual", actual, actual_columns)):
-        source = f"{role} - {Path(path).name}"
+        name = "demo-" + role.lower() + ".csv" if demo else Path(path).name
+        source = f"{role} - {name}"
         try:
-            with open(path, encoding="utf-8-sig", newline="") as stream:
-                groups.append(parse(stream, source, columns, column_mapper))
+            raw = path.encode("utf-8") if demo else Path(path).read_bytes()
+            sources.append((name, hashlib.sha256(raw).hexdigest()))
+            groups.append(parse(io.StringIO(raw.decode("utf-8-sig"), newline=""),
+                                source, columns, column_mapper))
         except (csv.Error, UnicodeError) as exc:
             raise ValueError(f"{source}: {exc}") from exc
     if not any(groups):
         raise ValueError("Both files contain no data rows")
-    return classify(groups, categories, category_mapper)
+    ledgers = classify(groups, categories, category_mapper, strict)
+    for ledger, source in zip(ledgers, sources):
+        ledger.source = source
+    return ledgers
 
 
 def options(pairs):
@@ -138,3 +190,4 @@ def options(pairs):
             raise ValueError(f"Expected name=value, got {pair!r}")
         values[key.strip()] = value.strip()
     return values
+

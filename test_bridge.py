@@ -29,7 +29,7 @@ class TestBridge(unittest.TestCase):
         lines = vb.DEMO[0].splitlines()
         for extra in (lines[1], "labor,X,1,2,4", "sales,X,NaN,2,", "other,X,1,1,"):
             with self.assertRaises(ValueError):
-                vb.read_rows(lines + [extra])
+                vb.read_rows(lines + [extra], strict=True)
 
     def test_missing(self):
         rows = vb.bridge(vb.read_rows(vb.DEMO[0].splitlines()), {})

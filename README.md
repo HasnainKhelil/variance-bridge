@@ -6,13 +6,13 @@
 
 ## Windows desktop
 
-**[Download the Windows x64 installer](https://github.com/HasnainKhelil/variance-bridge/releases/download/v0.3.0/VarianceBridge-Setup-0.3.0.exe)** · [Release and checksum](https://github.com/HasnainKhelil/variance-bridge/releases/tag/v0.3.0)
+**[Download the Windows x64 installer](https://github.com/HasnainKhelil/variance-bridge/releases/download/v0.4.0/VarianceBridge-Setup-0.4.0.exe)** · [Release and checksum](https://github.com/HasnainKhelil/variance-bridge/releases/tag/v0.4.0)
 
 Run the per-user installer to create Start menu and desktop shortcuts. Python is bundled. The installer is unsigned. Check its SHA-256 against the release before running it.
 
 1. Open **Variance Bridge** to explore the roastery demo. Hover over a bar for running profit. Click it to rank items by impact.
 2. Drop one CSV on **Budget** and the other on **Actual**, or click to browse. The dashboard recalculates when both inputs are valid.
-3. Switch between light and dark mode. Export the full analysis to Excel or Markdown, or save a one-page PDF summary.
+3. Switch between light and dark mode. Export the full analysis to Excel or Markdown, or save a PDF with review notes and source hashes.
 
 ### Install with Python
 
@@ -64,10 +64,25 @@ overhead,Machine,100,10,1000
 ```
 
 - Headers and categories ignore case and surrounding whitespace. Extra columns are fine. Category also accepts type, bucket, group, class or account type. Item accepts name, account, SKU or description. Quantity accepts qty or units. Rate accepts price, unit_cost or unit_price.
-- Drop both files. Column Mapper resolves missing or ambiguous fields separately for each file. Category Mapping asks once for each new label across the pair. Remembered choices last until you quit. Sales ignores output. Missing or blank cost output uses that row's quantity, so use explicit production totals to measure production efficiency.
-- Match by mapped bucket and trimmed, case-sensitive item. Keep each pair unique. A missing side has zero quantity, rate and output. An actual-only line therefore contributes its entire signed amount to Price. Include a zero-quantity budget row with a standard rate to attribute it differently.
-- If budget pool quantity is zero, use actual quantities for the revised mix. With zero budget output, use actual input as the allowed quantity. All lines still reconcile in cents. A header-only file can represent one empty side.
-- Use nonnegative decimal values, one currency and comparable units within each pool. Repeat the same explicit production output across each cost bucket. Fixed overhead absorption and inventory timing are outside this model.
+- Drop both files. The column mapper resolves missing fields separately. Category mappings can be remembered until you quit. Use nonnegative decimals. The file must have one row per mapped bucket, item and combination of shared dimensions.
+- Missing cost output uses the total sales quantity in that file, including when sales are zero. Conflicting explicit output replaces every output in that bucket with this total. Strict output rejects missing or conflicting values. With zero budget output, allowed input defaults to actual input. Sales ignores output.
+- Shared extra headers such as region and channel become matching keys. All extra fields are available as filters. If a field exists on just one side, filtering it excludes rows without that field. Compare periods using the same dimension values, or remove the period column when comparing different periods. Avoid free-form extra fields that change between files.
+
+## Review a flux
+
+Switch between **Profit ($)** and **Margin (%)**. Click a driver and double-click any item to enter commentary, select a classification and assign an owner. Notes stay with their item across slices in the current session. Export before replacing the data or quitting. Excel and PDF capture the entire current slice, including unflagged items. Show Material Only narrows the on-screen queue.
+
+- **Scope changes.** An actual-only line or zero budget amount moves to New / Unbudgeted. The reverse moves to Discontinued / Canceled. These amounts include any translation and are excluded from comparable quantity pools. Matched lines with both amounts zero have no impact.
+- **Margin.** Profit covers all inputs supplied. For gross margin supply only revenue and direct costs. Include operating costs for operating margin. Each contribution is (driver profit less budget margin times driver revenue) divided by actual revenue. Cumulative positions are rounded to 0.0001 percentage points to keep the displayed change exact. Zero sales on either side makes the ratio unavailable.
+- **Materiality.** Both absolute change and absolute change divided by absolute budget must strictly exceed their respective limits. New and discontinued lines are always flagged. The initial 5,000 and 5% are editable examples. Select Apply to update the queue.
+- **Currency.** Optional currency and fx_rate columns use reporting units per local unit. Supply both period rates. A single available rate is applied to both periods. Missing rates imply 1, so use already translated data in that case. Do not combine unrelated local currencies without rates. Constant Currency separates signed actual local value times the rate change. Turning it off includes FX in Price. The FX bar is hidden without rates.
+- **Evidence.** Audit & Metadata records hashes of the bytes read, timestamps, import decisions, filters, thresholds and both tie-outs. This is a run snapshot. It does not provide approval controls, independent validation of inputs or tamper-proof edit history.
+
+~~~sh
+variance-bridge budget.csv actual.csv --absolute 5000 --percent 5 --slice region=East -o east
+~~~
+
+Repeat --slice to combine dimensions. Add --strict-output for mandatory consistent cost output or --reported to include FX in Price. JSON margin_micro values are millionths of a ratio. Excel and PDF include both views. Markdown is the monetary bridge.
 
 ### Custom imports in scripts
 
@@ -99,7 +114,7 @@ Revenue adds to profit and costs reduce it. Positive changes are favorable. Prof
 
 Allowed input equals budget input times actual output divided by budget output. Material mix and yield together explain usage. Adding a second material efficiency line would count it twice.
 
-The engine uses exact fractions. Each item benchmark is rounded to cents with ties to even before taking differences. This keeps **budget + five effects = actual** even for repeating mix ratios. The workbook is a snapshot. Edit the CSVs and rerun to update it.
+The engine uses exact fractions. Each item benchmark is rounded to cents with ties to even before taking differences. This keeps **budget + all active drivers = actual** even for repeating mix ratios. The workbook is a snapshot. Edit the CSVs and rerun to update it.
 
 ## Contributing
 

@@ -23,7 +23,7 @@ class ImportTests(unittest.TestCase):
             row = vb.read_rows([" CATEGORY ,Description,Qty,unit_price",
                                 f" {alias.upper()} ,Test,2,3"])
             self.assertIn((target, "Test"), row)
-            self.assertEqual(row[target, "Test"][2], 0 if target == "sales" else 2)
+            self.assertEqual(row[target, "Test"][2], 0)
 
     def test_callbacks(self):
         def categories(unknown):
@@ -44,8 +44,8 @@ class ImportTests(unittest.TestCase):
         path = self.a.with_suffix(".xlsx")
         vb.excel(rows, path)
         book = load_workbook(path)
-        self.assertEqual(book.sheetnames, ["Profit bridge", "Item detail"])
-        self.assertEqual(book.active["D8"].value, 8)
+        self.assertEqual(book.sheetnames, ["Profit bridge", "Item detail", "Audit & Metadata"])
+        self.assertEqual(book.active["D9"].value, 8)
         self.assertEqual(book["Item detail"]["A2"].value, "overhead")
         book.close()
 

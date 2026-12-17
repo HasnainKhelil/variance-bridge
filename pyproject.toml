@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "variance-bridge"
-version = "0.3.0"
-description = "Explain budget vs actual with a five-driver profit bridge"
+version = "0.4.0"
+description = "Variance and flux analysis with margin, FX, materiality and review workpapers"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["openpyxl>=3.1,<4", "tkinterdnd2>=0.4.2,<1", "reportlab>=4,<5"]
@@ -15,7 +15,7 @@ keywords = ["fp&a", "variance-analysis", "accounting", "excel"]
 variance-bridge = "variance_bridge:main"
 
 [tool.setuptools]
-py-modules = ["variance_bridge", "variance_desktop", "variance_import"]
+py-modules = ["variance_bridge", "variance_desktop", "variance_import", "variance_flux", "variance_reports"]
 
 [project.urls]
 Repository = "https://github.com/HasnainKhelil/variance-bridge"
