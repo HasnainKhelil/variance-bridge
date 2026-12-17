@@ -7,6 +7,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 import variance_bridge as vb
+from variance_import import FIELDS, BUCKETS, MappingCancelled
 
 
 def demo():
@@ -80,6 +81,7 @@ class Dashboard:
         root.title("Variance Bridge")
         root.geometry("1080x700")
         root.minsize(820, 560)
+        self.mappings = {}
         self.dark = False
         self.paths = [None, None]
         self.rows = demo()
@@ -240,10 +242,108 @@ class Dashboard:
         else:
             messagebox.showwarning("CSV input", "Drop one file on each button.")
 
+    def map_columns(self, source, names, chosen):
+        # Replace the stale dashboard with an inline form while the import waits.
+        for widget in self.root.winfo_children():
+            widget.destroy()
+        box = tk.Frame(self.root, bg=self.panel, padx=26, pady=20)
+        box.pack(expand=True)
+        self.label(box, "Column Mapper", 17, bold=True).grid(row=0, columnspan=2, sticky="w")
+        self.label(box, source, 10, self.soft, wraplength=520).grid(row=1, columnspan=2, sticky="w")
+        controls = {}
+        fallback = "Use quantity"
+        while fallback in names:
+            fallback += " *"
+        for i, field in enumerate(FIELDS, 2):
+            self.label(box, field.title(), bold=True).grid(row=i, column=0, sticky="w", padx=(0, 24))
+            choices = names + ([fallback] if field == "output" else [])
+            combo = ttk.Combobox(box, state="readonly", values=choices, width=36)
+            combo.grid(row=i, column=1, pady=6)
+            combo.set(chosen.get(field, "") or (fallback if field == "output" else ""))
+            controls[field] = combo
+        error = self.label(box, "", 10, self.bad)
+        error.grid(row=7, columnspan=2)
+        done = tk.BooleanVar(self.root)
+        result = {}
+
+        def apply():
+            values = {key: widget.get() for key, widget in controls.items()}
+            if not all(values.values()) or len(set(values.values())) != len(values):
+                error.configure(text="Select a different header for each field.")
+                return
+            if values["output"] == fallback:
+                values["output"] = None
+            result.update(values)
+            done.set(True)
+
+        self.button(box, "Cancel", lambda: done.set(False)).grid(row=8, column=0)
+        self.button(box, "Continue", apply, True).grid(row=8, column=1, sticky="e")
+        self.root.wait_variable(done)
+        box.destroy()
+        if not result:
+            raise MappingCancelled
+        return result
+
+    def map_categories(self, unknown):
+        win = tk.Toplevel(self.root, bg=self.bg)
+        win.title("Category Mapping")
+        win.transient(self.root)
+        win.resizable(False, False)
+        self.label(win, "Category Mapping", 16, bold=True).pack(anchor="w", padx=20, pady=(18, 4))
+        self.label(win, "Choose how each label affects profit in both files.", 10, self.soft).pack(
+            anchor="w", padx=20, pady=(0, 12))
+        outer = tk.Frame(win, bg=self.panel)
+        outer.pack(fill="x", padx=18)
+        cv = tk.Canvas(outer, width=456, height=min(285, 46*len(unknown)), bg=self.panel,
+                       highlightthickness=0)
+        scroll = ttk.Scrollbar(outer, command=cv.yview)
+        scroll.pack(side="right", fill="y")
+        cv.configure(yscrollcommand=scroll.set)
+        cv.pack(side="left")
+        inner = tk.Frame(cv, bg=self.panel)
+        cv.create_window(0, 0, anchor="nw", window=inner)
+        inner.bind("<Configure>", lambda e: cv.configure(scrollregion=cv.bbox("all")))
+        controls = {}
+        for i, (key, label) in enumerate(unknown.items()):
+            self.label(inner, label, 10, bold=True, wraplength=235, justify="left").grid(
+                row=i, column=0, padx=12, pady=8, sticky="w")
+            combo = ttk.Combobox(inner, values=list(BUCKETS), state="readonly", width=19)
+            combo.grid(row=i, column=1, padx=12, pady=8)
+            controls[key] = combo
+        remember = tk.BooleanVar(win)
+        tk.Checkbutton(win, text="Remember mapping for this session", variable=remember,
+                       bg=self.bg, fg=self.ink, selectcolor=self.panel,
+                       activebackground=self.bg, activeforeground=self.ink).pack(
+                           anchor="w", padx=16, pady=8)
+        error = self.label(win, "", 10, self.bad)
+        error.pack()
+        result = {}
+
+        def apply():
+            choices = {key: combo.get() for key, combo in controls.items()}
+            if not all(choices.values()):
+                error.configure(text="Choose a bucket for every label.")
+                return
+            result.update(choices)
+            if remember.get():
+                self.mappings.update(choices)
+            win.destroy()
+
+        self.button(win, "Cancel", win.destroy).pack(side="left", padx=18, pady=12)
+        self.button(win, "Apply mappings", apply, True).pack(side="right", padx=18, pady=12)
+        win.bind("<Escape>", lambda e: win.destroy())
+        win.grab_set()
+        self.root.wait_window(win)
+        if not result:
+            raise MappingCancelled
+        return result
+
+
     def choose(self, index, path=None):
         path = path or filedialog.askopenfilename(filetypes=[("CSV files", "*.csv")])
         if not path:
             return
+        previous = self.paths.copy(), self.rows
         self.paths[index] = path
         self.rows = []
         try:
@@ -252,7 +352,11 @@ class Dashboard:
             if all(self.paths):
                 if Path(path).samefile(self.paths[1-index]):
                     raise ValueError("Choose separate budget and actual files.")
-                self.rows = vb.analyze(*self.paths)
+                self.rows = vb.analyze(*self.paths, categories=self.mappings,
+                                       column_mapper=self.map_columns,
+                                       category_mapper=self.map_categories)
+        except MappingCancelled:
+            self.paths, self.rows = previous
         except (ValueError, OSError) as exc:
             self.paths[index] = None
             messagebox.showerror("Check your CSV files", str(exc))

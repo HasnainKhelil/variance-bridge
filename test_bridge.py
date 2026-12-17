@@ -32,8 +32,8 @@ class TestBridge(unittest.TestCase):
                 vb.read_rows(lines + [extra])
 
     def test_missing(self):
-        with self.assertRaisesRegex(ValueError, "unmatched"):
-            vb.bridge(vb.read_rows(vb.DEMO[0].splitlines()), {})
+        rows = vb.bridge(vb.read_rows(vb.DEMO[0].splitlines()), {})
+        self.assertEqual(vb.summary(rows)["Actual"], 0)
 
     def test_workbook(self):
         self.rows[0]["Item"] = "=1+1"

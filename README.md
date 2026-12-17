@@ -6,7 +6,7 @@
 
 ## Windows desktop
 
-**[Download the Windows x64 installer](https://github.com/HasnainKhelil/variance-bridge/releases/download/v0.2.0/VarianceBridge-Setup-0.2.0.exe)** · [Release and checksum](https://github.com/HasnainKhelil/variance-bridge/releases/tag/v0.2.0)
+**[Download the Windows x64 installer](https://github.com/HasnainKhelil/variance-bridge/releases/download/v0.3.0/VarianceBridge-Setup-0.3.0.exe)** · [Release and checksum](https://github.com/HasnainKhelil/variance-bridge/releases/tag/v0.3.0)
 
 Run the per-user installer to create Start menu and desktop shortcuts. Python is bundled. The installer is unsigned. Check its SHA-256 against the release before running it.
 
@@ -63,10 +63,27 @@ labor,Roasting,200,20,1000
 overhead,Machine,100,10,1000
 ```
 
-- Match each category and item once in each UTF-8 file. Row order can change. Omit unused categories. For a new item, give it zero budget quantity and a standard rate.
-- Use one currency and nonnegative decimals with up to 15 integer and 8 fractional digits. Enter costs as positive inputs. Keep amounts within Excel's 15 significant digits for workbook accuracy.
-- Sales uses units sold and selling price. Leave output blank. Materials use inputs consumed, labor uses hours, and variable overhead uses driver units. Repeat total production output on every cost row in each category. Budget output must be positive.
-- Run one comparable sales pool and one material recipe per analysis. Use a common unit within each pool and positive total budget quantities. Separate unrelated recipes into different runs. Fixed overhead absorption and inventory timing are outside this model.
+- Headers and categories ignore case and surrounding whitespace. Extra columns are fine. Category also accepts type, bucket, group, class or account type. Item accepts name, account, SKU or description. Quantity accepts qty or units. Rate accepts price, unit_cost or unit_price.
+- Drop both files. Column Mapper resolves missing or ambiguous fields separately for each file. Category Mapping asks once for each new label across the pair. Remembered choices last until you quit. Sales ignores output. Missing or blank cost output uses that row's quantity, so use explicit production totals to measure production efficiency.
+- Match by mapped bucket and trimmed, case-sensitive item. Keep each pair unique. A missing side has zero quantity, rate and output. An actual-only line therefore contributes its entire signed amount to Price. Include a zero-quantity budget row with a standard rate to attribute it differently.
+- If budget pool quantity is zero, use actual quantities for the revised mix. With zero budget output, use actual input as the allowed quantity. All lines still reconcile in cents. A header-only file can represent one empty side.
+- Use nonnegative decimal values, one currency and comparable units within each pool. Repeat the same explicit production output across each cost bucket. Fixed overhead absorption and inventory timing are outside this model.
+
+### Custom imports in scripts
+
+~~~sh
+variance-bridge plan.csv results.csv --map "Freight=overhead" --budget-column "item=Product ID" --actual-column "rate=Tariff"
+~~~
+
+In Python use the same mappings with analyze():
+
+~~~python
+from variance_bridge import analyze
+rows = analyze("plan.csv", "results.csv", categories={"Freight":"overhead"},
+               budget_columns={"item":"Product ID"}, actual_columns={"rate":"Tariff"})
+~~~
+
+See [the full alias list](https://github.com/HasnainKhelil/variance-bridge/blob/main/variance_import.py) for automatic mappings.
 
 ## Check the math
 

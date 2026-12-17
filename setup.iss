@@ -1,12 +1,12 @@
 [Setup]
 AppId=VarianceBridgeDesktop
 AppName=Variance Bridge
-AppVersion=0.2.0
+AppVersion=0.3.0
 DefaultDirName={localappdata}\Programs\VarianceBridge
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 OutputDir=release
-OutputBaseFilename=VarianceBridge-Setup-0.2.0
+OutputBaseFilename=VarianceBridge-Setup-0.3.0
 UninstallDisplayIcon={app}\VarianceBridge.exe
 Compression=lzma/fast
 SolidCompression=yes

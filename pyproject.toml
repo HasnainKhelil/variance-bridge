@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "variance-bridge"
-version = "0.2.0"
+version = "0.3.0"
 description = "Explain budget vs actual with a five-driver profit bridge"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -15,7 +15,7 @@ keywords = ["fp&a", "variance-analysis", "accounting", "excel"]
 variance-bridge = "variance_bridge:main"
 
 [tool.setuptools]
-py-modules = ["variance_bridge", "variance_desktop"]
+py-modules = ["variance_bridge", "variance_desktop", "variance_import"]
 
 [project.urls]
 Repository = "https://github.com/HasnainKhelil/variance-bridge"

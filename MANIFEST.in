@@ -1,1 +1,2 @@
 include actual.csv budget.csv bridge.md bridge.svg bridge.xlsx setup.iss test_bridge.py test_desktop.py
+include test_import.py

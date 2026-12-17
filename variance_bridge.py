@@ -1,8 +1,8 @@
 """A signed budget-to-actual profit bridge. All calculations use exact ratios."""
 import argparse
-import csv
-import json
 import re
+import json
+from variance_import import load_pair, read_rows, options
 from collections import defaultdict
 from fractions import Fraction
 from pathlib import Path
@@ -25,63 +25,27 @@ labor,Roasting,230,21,1100
 overhead,Machine,105,10,1100""")
 
 
-def read_rows(lines):
-    reader = csv.DictReader(lines, strict=True)
-    fields = "category item quantity rate output".split()
-    if sorted(reader.fieldnames or []) != sorted(fields):
-        raise ValueError("expected columns " + ", ".join(fields))
-    data = {}
-    outputs = {}
-    for row in reader:
-        def fail(reason):
-            raise ValueError(f"line {reader.line_num}: {reason}")
-
-        if None in row or None in row.values():
-            fail("wrong number of columns")
-        category, item, q, p, out = (row[k].strip() for k in fields)
-        if category not in ("sales", "labor", "material", "overhead"):
-            fail("unknown category")
-        if not item.isprintable() or len(item) > 100 or (category, item) in data:
-            fail("invalid or duplicate item")
-        if category == "sales":
-            if out:
-                fail("leave sales output empty")
-            out = "0"
-        if not all(re.fullmatch(r"[0-9]{1,15}(?:\.[0-9]{1,8})?", x)
-                   for x in (q, p, out)):
-            fail("expected nonnegative decimal quantity, rate and cost output")
-        output = Fraction(out)
-        if outputs.setdefault(category, output) != output:
-            fail("inconsistent output within category")
-        data[category, item] = Fraction(q), Fraction(p), output
-    if not data:
-        raise ValueError("no data rows")
-    return data
-
-
 def bridge(budget, actual):
     """Return dictionaries of signed integer cents, one per item."""
-    missing = budget.keys() ^ actual.keys()
-    if missing:
-        raise ValueError(f"unmatched category/item: {sorted(missing)[0]}")
+    zero = (Fraction(0),) * 3
+    keys = dict.fromkeys((*budget, *actual))
     totals = defaultdict(Fraction)
     for side, data in enumerate((budget, actual)):
         for (category, _), (qty, _, _) in data.items():
             totals[side, category] += qty
 
     rows = []
-    for key, (q, p, output) in budget.items():
+    for key in keys:
+        q, p, output = budget.get(key, zero)
         category, item = key
-        a, rate, made = actual[key]
+        a, rate, made = actual.get(key, zero)
         sales = category == "sales"
         sign = 1 if sales else -1
-        if not sales and not output:
-            raise ValueError(f"{category}: budget output must be positive")
         if category in ("sales", "material"):
-            if not totals[0, category]:
-                raise ValueError(f"{category}: undefined budget mix")
-            revised = q * totals[1, category] / totals[0, category]
-        allowed = revised if sales else q * made / output
+            pool = totals[0, category]
+            revised = q * totals[1, category] / pool if pool else a
+        # Without a baseline, use actual input instead of inventing a ratio.
+        allowed = revised if sales else (q * made / output if output else a)
         # Round cumulative benchmark amounts so adjacent differences telescope.
         def standard(units):
             return round(sign * units * p * 100)
@@ -102,15 +66,9 @@ def bridge(budget, actual):
     return rows
 
 
-def analyze(budget, actual):
-    """Read two UTF-8 CSV paths and return the item bridge in cents."""
-    def load(path):
-        with open(path, encoding="utf-8-sig", newline="") as stream:
-            try:
-                return read_rows(stream)
-            except (csv.Error, ValueError) as exc:
-                raise ValueError(f"{path}: {exc}") from exc
-    return bridge(load(budget), load(actual))
+def analyze(budget, actual, **mapping):
+    """Return signed cents. Supply categories, budget_columns or actual_columns as dicts."""
+    return bridge(*load_pair(budget, actual, **mapping))
 
 
 def summary(rows):
@@ -201,12 +159,17 @@ def main():
     parser.add_argument("--demo", action="store_true", help="run the coffee roastery example")
     parser.add_argument("-o", "--out", type=Path, help="new or empty report folder")
     parser.add_argument("--json", action="store_true", help="print integer cents as JSON")
+    for flag, spec in (("--map", "name=bucket"), ("--budget-column", "field=header"),
+                       ("--actual-column", "field=header")):
+        parser.add_argument(flag, action="append", default=[], metavar=spec, help="repeat as needed")
     args = parser.parse_args()
     if (args.demo and args.budget) or (not args.demo and not args.actual):
         parser.error("provide budget.csv actual.csv or --demo")
     try:
         rows = (bridge(*(read_rows(x.splitlines()) for x in DEMO)) if args.demo
-                else analyze(args.budget, args.actual))
+                else analyze(args.budget, args.actual, categories=options(args.map),
+                             budget_columns=options(args.budget_column),
+                             actual_columns=options(args.actual_column)))
         report = markdown(rows)
         if args.out:
             args.out.mkdir(parents=True, exist_ok=True)
