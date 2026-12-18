@@ -1,0 +1,4 @@
+category,description,qty,rate,output,currency,fx_rate,region
+sales,Core,110,22,,EUR,1.20,East
+cloud,Compute,110,9,110,EUR,1.20,East
+subscriptions,Add-on,10,30,,EUR,1.20,West

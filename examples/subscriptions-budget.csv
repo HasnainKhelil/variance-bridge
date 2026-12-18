@@ -1,0 +1,4 @@
+type,account,units,unit_price,output,currency,fx_rate,region
+Subscriptions,Core,100,20,,EUR,1.10,East
+Hosting,Compute,100,8,100,EUR,1.10,East
+Revenue,Legacy,20,15,,EUR,1.10,West
