@@ -1,0 +1,48 @@
+name: First-hand use case
+description: Tell us about a workflow you actually tried, including what did not work.
+title: "[Use case] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        GitHub issues are public. Do not name clients, employers or people. Leave out real figures and files. Feedback need not be positive. We will ask separately before quoting you in documentation.
+  - type: dropdown
+    id: setting
+    attributes:
+      label: What did you try?
+      options:
+        - Included demo or sample data
+        - Independent evaluation with synthetic data
+        - Coursework or teaching
+        - A one-time analysis
+        - A recurring reporting workflow
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and interface
+      placeholder: 0.4.0 desktop or CLI
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: What decision or task were you working on?
+      description: Explain the question and how you used the tool. General descriptions are enough.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: What happened and how did you check it?
+      description: Tell us what worked, what was confusing or what is missing. Mark any example numbers as synthetic.
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: First-hand experience
+      options:
+        - label: I tried this myself and removed identifying or confidential information.
+          required: true

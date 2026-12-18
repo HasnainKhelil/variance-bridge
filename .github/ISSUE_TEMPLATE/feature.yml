@@ -1,0 +1,26 @@
+name: Feature proposal
+description: Explain a gap in your reporting workflow or a change to the model.
+title: "[Proposal] "
+body:
+  - type: markdown
+    attributes:
+      value: Use invented examples only. This issue is public.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Which decision is difficult today?
+      description: Describe the workflow, where it breaks down and any workaround.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Small example and expected result
+      description: Show synthetic inputs and a measurable outcome that could become a regression test.
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility and trade-offs
+      description: Which CLI, desktop, Python or export behavior should stay the same?

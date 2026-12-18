@@ -1,0 +1,55 @@
+name: Reproducible bug
+description: Show an import, calculation, desktop or export problem using invented data.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Replace all personal and company information with invented values. Avoid attachments and file paths. For a suspected vulnerability use [private reporting](https://github.com/HasnainKhelil/variance-bridge/security/advisories/new).
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment
+      description: Include release, OS, desktop installer or Python version and interface.
+      placeholder: 0.4.0, Windows 11, installer
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include command or clicks, mappings, filters, FX mode and thresholds when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: budget
+    attributes:
+      label: Synthetic budget
+      description: Paste only the minimum invented rows including headers.
+      render: csv
+  - type: textarea
+    id: actuals
+    attributes:
+      label: Synthetic actuals
+      render: csv
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result and reasoning
+      description: For a calculation, give the expected sign, units and hand calculation.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed result
+      description: Include the smallest useful redacted error or output.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Public report
+      options:
+        - label: I removed confidential data, personal details and credentials.
+          required: true
