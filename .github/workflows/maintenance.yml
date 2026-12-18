@@ -1,0 +1,79 @@
+name: Maintenance
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "23 3 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maintenance-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Test on ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.10"
+          - os: ubuntu-latest
+            python: "3.13"
+          - os: windows-latest
+            python: "3.12"
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install .
+      - name: Run tests including the published examples
+        env:
+          VB_UI_TEST: ${{ runner.os == 'Windows' && '1' || '' }}
+        run: python -m unittest discover -v
+      - name: Test the installed command outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          variance-bridge --demo --strict-output -o close
+          python -c "import pathlib; assert all((pathlib.Path('close') / ('bridge.' + ext)).stat().st_size > 0 for ext in ['xlsx','md','pdf'])"
+  downloads:
+    name: Archive weekly PyPI Stats
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Read the public daily series once
+        run: |
+          if python examples/download_stats.py --save downloads.json > downloads.md; then
+            cat downloads.md | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'PyPI Stats unavailable. No count recorded.' | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pypistats-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            downloads.json
+            downloads.md
+          if-no-files-found: error
+          retention-days: 90
