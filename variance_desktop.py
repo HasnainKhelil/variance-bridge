@@ -10,7 +10,7 @@ import variance_bridge as vb
 from variance_import import FIELDS, BUCKETS, MappingCancelled
 
 
-from variance_flux import CLASSES, NEW, LOST, pp, Report
+from variance_flux import CLASSES, NEW, LOST, VERSION, pp, Report
 from variance_reports import pdf, review
 
 
@@ -45,7 +45,7 @@ def export(rows, path):
 class Dashboard:
     def __init__(self, root):
         self.root = root
-        root.title("Variance Bridge 0.4.0")
+        root.title(f"Variance Bridge {VERSION}")
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.dirty = set()
         root.geometry("1080x700")

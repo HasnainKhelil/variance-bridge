@@ -5,6 +5,7 @@ from fractions import Fraction as F
 from decimal import Decimal
 from variance_import import load_pair
 
+VERSION = "0.4.1"
 BASE = ("Price", "Volume", "Mix", "Yield", "Efficiency")
 NEW, LOST = "New / Unbudgeted", "Discontinued / Canceled"
 DRIVERS = (*BASE, NEW, LOST, "FX")
@@ -55,16 +56,11 @@ class Report(list):
                 raise ValueError(ledger.errors[0])
             self.notes.extend(getattr(ledger, "notes", []))
             for info in getattr(ledger, "info", {}).values():
-                self.has_fx |= info["fx"] is not None
                 for k, v in info["dims"].items():
                     self.dimensions[k].add(v)
         for k,v in self.filters.items():
             if v not in self.dimensions.get(k, set()):
                 raise ValueError(f"Invalid slice {k}={v}")
-        currencies = {info["currency"] for src in sources for info in getattr(src,"info",{}).values()
-                      if info["currency"] and not info["fx"]}
-        if len(currencies)>1 and not self.has_fx:
-            raise ValueError("Multiple local currencies require fx_rate to combine them.")
         self.calculate()
         self.triage(absolute, percent)
         self.ratio()
@@ -87,6 +83,8 @@ class Report(list):
             if b[0]*b[1] and a[0]*a[1]:
                 totals[0,key[0]] += b[0]
                 totals[1,key[0]] += a[0]
+        # A single rate covers both periods of this item, never another item.
+        unconverted = set()
         for key, ((b,bi),(a,ai)) in matched.items():
             category, item = key[:2]
             q,p,out = map(F,b)
@@ -95,7 +93,17 @@ class Report(list):
             bf, af = bi.get("fx"), ai.get("fx")
             if bi and ai and bi["currency"] and ai["currency"] and bi["currency"] != ai["currency"]:
                 raise ValueError(f"{item}: local currencies differ. Convert to one currency first.")
-            if not bf and not af and (bi.get("currency") or ai.get("currency")):
+            currency = bi.get("currency") or ai.get("currency")
+            if bf is not None or af is not None:
+                self.has_fx = True
+            elif currency:
+                unconverted.add(currency)
+                if len(unconverted) > 1:
+                    codes = ", ".join(sorted(unconverted))
+                    raise ValueError(
+                        f"Multiple local currencies without conversion ({codes}). "
+                        "Provide fx_rate or convert the amounts to one reporting currency."
+                    )
                 self.notes.append(f"{item}: no conversion supplied, assumed reporting currency.")
             if (bf is None) != (af is None) and bi and ai:
                 self.notes.append(f"{item}: single FX rate used for both periods.")
@@ -167,7 +175,7 @@ class Report(list):
 
     def audit(self):
         s = summary(self)
-        yield "Variance Bridge", "0.4.0"
+        yield "Variance Bridge", VERSION
         yield "Run UTC", self.time.isoformat()
         yield "Run local", self.time.astimezone().isoformat()
         for label, src in zip(("Budget","Actual"),self.sources):

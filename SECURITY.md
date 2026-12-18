@@ -29,7 +29,7 @@ Scope includes CSV handling, column mapping, desktop drag and drop, exported Exc
 - Use an isolated Python environment. Check the [release](https://github.com/HasnainKhelil/variance-bridge/releases/latest) and compare the installer SHA-256 with the digest published there. Windows builds are unsigned. A matching checksum identifies bytes and does not authenticate the publisher independently.
 
 ~~~powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\VarianceBridge-Setup-0.4.0.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\VarianceBridge-Setup-0.4.1.exe
 ~~~
 
 ## Maintainer response

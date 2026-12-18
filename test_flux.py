@@ -27,6 +27,60 @@ material,E,10,2,16,EUR,1.2,East,Shop
 """
 
 
+class CurrencyValidation(unittest.TestCase):
+    header = "category,item,quantity,rate,currency,fx_rate,region\n"
+    euro = "sales,A,1,100,EUR,,East\n"
+    yen = "sales,B,1,100,JPY,,East\n"
+    dollar = "sales,C,1,10,USD,1,West\n"
+
+    def test_unrelated_rate_cannot_enable_mixed_unconverted_currencies(self):
+        for other in ("", self.dollar):
+            budget = self.header + self.euro + self.yen + other
+            actual = budget.replace("100,JPY", "200,JPY")
+            for filters in ({}, {"region": "East"}):
+                for constant in (True, False):
+                    with self.subTest(extra=bool(other), filters=filters, constant=constant):
+                        with self.assertRaisesRegex(ValueError, "Multiple local currencies"):
+                            vb.analyze(budget, actual, demo=True, filters=filters,
+                                       constant=constant)
+
+    def test_single_period_rates_are_resolved_before_currency_check(self):
+        budget = self.header + self.euro + self.yen + self.dollar
+        actual = budget.replace("EUR,,", "EUR,1.1,").replace("100,JPY,,", "200,JPY,0.007,")
+        for constant in (True, False):
+            for b, a, start, end in ((budget, actual, 12070, 12140),
+                                     (actual, budget, 12140, 12070)):
+                with self.subTest(constant=constant, start=start):
+                    rows = vb.analyze(b, a, demo=True, constant=constant)
+                    self.assertEqual(vb.summary(rows)["Budget"], start)
+                    self.assertEqual(vb.summary(rows)["Actual"], end)
+                    self.assertEqual(sum("single FX rate" in n for n in rows.notes), 2)
+                    self.assertEqual(sum(r["FX"] for r in rows), 0)
+
+    def test_only_items_in_current_slice_require_a_common_currency(self):
+        data = self.header + self.euro + self.yen.replace("East", "West")
+        rows = vb.analyze(data, data, demo=True, filters={"region": "East"})
+        self.assertEqual(vb.summary(rows)["Budget"], 10000)
+        self.assertEqual(len(rows.notes), 1)
+        with self.assertRaisesRegex(ValueError, "Multiple local currencies"):
+            rows.recalc(filters={})
+
+    def test_rate_outside_slice_does_not_add_fx_driver(self):
+        data = self.header + self.euro + self.dollar
+        rows = vb.analyze(data, data, demo=True)
+        self.assertIn("FX", rows.drivers)
+        east = rows.recalc(filters={"region": "East"})
+        self.assertFalse(east.has_fx)
+        self.assertNotIn("FX", east.drivers)
+        self.assertEqual(dict(east.audit())["FX"], "No rates")
+
+    def test_unmatched_items_still_require_a_common_currency(self):
+        budget = self.header + self.euro + self.dollar
+        actual = self.header + self.yen + self.dollar
+        with self.assertRaisesRegex(ValueError, "Multiple local currencies"):
+            vb.analyze(budget, actual, demo=True)
+
+
 class TestFlux(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

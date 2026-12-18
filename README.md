@@ -12,7 +12,7 @@
 
 ## Windows desktop
 
-**[Download the Windows x64 installer](https://github.com/HasnainKhelil/variance-bridge/releases/download/v0.4.0/VarianceBridge-Setup-0.4.0.exe)** · [Release and checksum](https://github.com/HasnainKhelil/variance-bridge/releases/tag/v0.4.0)
+**[Download the Windows x64 installer](https://github.com/HasnainKhelil/variance-bridge/releases/download/v0.4.1/VarianceBridge-Setup-0.4.1.exe)** · [Release and checksum](https://github.com/HasnainKhelil/variance-bridge/releases/tag/v0.4.1)
 
 Run the per-user installer to create Start menu and desktop shortcuts. Python is bundled. The installer is unsigned. Check its SHA-256 against the release before running it.
 
@@ -85,7 +85,7 @@ Switch between **Profit ($)** and **Margin (%)**. Click a driver and double-clic
 - **Scope changes.** An actual-only line or zero budget amount moves to New / Unbudgeted. The reverse moves to Discontinued / Canceled. These amounts include any translation and are excluded from comparable quantity pools. Matched lines with both amounts zero have no impact.
 - **Margin.** Profit covers all inputs supplied. For gross margin supply only revenue and direct costs. Include operating costs for operating margin. Each contribution is (driver profit less budget margin times driver revenue) divided by actual revenue. Cumulative positions are rounded to 0.0001 percentage points to keep the displayed change exact. Zero sales on either side makes the ratio unavailable.
 - **Materiality.** Both absolute change and absolute change divided by absolute budget must strictly exceed their respective limits. New and discontinued lines are always flagged. The initial 5,000 and 5% are editable examples. Select Apply to update the queue.
-- **Currency.** Optional currency and fx_rate columns use reporting units per local unit. Supply both period rates. A single available rate is applied to both periods. Missing rates imply 1, so use already translated data in that case. Do not combine unrelated local currencies without rates. Constant Currency separates signed actual local value times the rate change. Turning it off includes FX in Price. The FX bar is hidden without rates.
+- **Currency.** Optional currency and fx_rate columns use reporting units per local unit. Supply rates for both periods when possible. A rate supplied in just one period applies to both periods of that item. With neither rate, the item is assumed to be in the reporting currency at 1. Each slice can contain at most one such currency code. For example, EUR and JPY rows without rates are rejected even if a USD row has a rate of 1. Constant Currency separates signed actual local value times the rate change. Turning it off includes FX in Price. The FX bar is hidden when the current slice has no rates.
 - **Evidence.** Audit & Metadata records hashes of the bytes read, timestamps, import decisions, filters, thresholds and both tie-outs. This is a run snapshot. It does not provide approval controls, independent validation of inputs or tamper-proof edit history.
 
 ~~~sh

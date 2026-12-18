@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "variance-bridge"
-version = "0.4.0"
+version = "0.4.1"
 description = "Variance and flux analysis with margin, FX, materiality and review workpapers"
 readme = "README.md"
 requires-python = ">=3.10"
