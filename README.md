@@ -4,6 +4,12 @@
 
 **Explain the gap between budget and actual profit.** Drop two CSVs into the desktop app or run the same analysis from Python and the CLI. Your data stays on your computer.
 
+[![Maintenance](https://github.com/HasnainKhelil/variance-bridge/actions/workflows/maintenance.yml/badge.svg)](https://github.com/HasnainKhelil/variance-bridge/actions/workflows/maintenance.yml)
+[![PyPI version](https://img.shields.io/pypi/v/variance-bridge)](https://pypi.org/project/variance-bridge/)
+[![Downloads per month](https://img.shields.io/pypi/dm/variance-bridge)](https://pypistats.org/packages/variance-bridge)
+
+[Worked examples](USE_CASES.md) · [Report a bug](https://github.com/HasnainKhelil/variance-bridge/issues/new?template=bug.yml) · [Share your experience](https://github.com/HasnainKhelil/variance-bridge/issues/new?template=use_case.yml) · [Verify download counts](MAINTENANCE.md)
+
 ## Windows desktop
 
 **[Download the Windows x64 installer](https://github.com/HasnainKhelil/variance-bridge/releases/download/v0.4.0/VarianceBridge-Setup-0.4.0.exe)** · [Release and checksum](https://github.com/HasnainKhelil/variance-bridge/releases/tag/v0.4.0)
@@ -35,6 +41,10 @@ variance-bridge --demo -o roastery
 ```
 
 Open `roastery/bridge.xlsx`. **Why did profit beat plan by 2,070 when prices worked against us?** In Item detail, filter to sales. Customers bought 50% Reserve instead of the planned 40%. That shift added 1,100 at standard prices. The cheaper bean mix added another 90, but using 50 extra kilos cost 270.
+
+### Try a subscription business
+
+Revenue rises and profit improves by 426, yet margin falls. [Reproduce the case](USE_CASES.md#2-how-much-of-subscription-growth-came-from-currency-and-product-changes) with different source headers, two regions, a product launch, a discontinued product and EUR to USD conversion. The walkthrough shows how to check each effect by hand.
 
 ## Run a close
 
@@ -118,7 +128,8 @@ The engine uses exact fractions. Each item benchmark is rounded to cents with ti
 
 ## Contributing
 
-Install from a checkout with `python -m pip install -e .` and run `python -m unittest -v`. Include a small synthetic CSV pair and hand-calculated expected effects for changes to the model. Keep real company data out of issues and pull requests.
+[Start with a small contribution](CONTRIBUTING.md) or [suggest an improvement](https://github.com/HasnainKhelil/variance-bridge/issues/new?template=feature.yml). A synthetic CSV pair and an independent calculation make a useful regression test. Keep real financial records out of public threads.
 
-[MIT license](https://github.com/HasnainKhelil/variance-bridge/blob/main/LICENSE)
+For vulnerabilities, [report privately](https://github.com/HasnainKhelil/variance-bridge/security/advisories/new). See [security and data handling](SECURITY.md) for safe reporting and installer checks.
 
+[Maintenance and download methodology](MAINTENANCE.md) · [MIT license](https://github.com/HasnainKhelil/variance-bridge/blob/main/LICENSE)

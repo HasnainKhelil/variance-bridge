@@ -2,3 +2,6 @@ include actual.csv budget.csv bridge.md bridge.svg bridge.xlsx setup.iss test_br
 include test_import.py
 
 include test_flux.py
+include test_use_cases.py USE_CASES.md CONTRIBUTING.md SECURITY.md MAINTENANCE.md
+include examples/subscriptions-budget.csv examples/subscriptions-actual.csv
+include examples/download_stats.py examples/pypistats-2026-12-17.json
