@@ -1,8 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Report a security vulnerability privately
-    url: https://github.com/HasnainKhelil/variance-bridge/security/advisories/new
-    about: Keep possible vulnerabilities and reproduction details out of public issues.
   - name: Try a worked example
     url: https://github.com/HasnainKhelil/variance-bridge/blob/main/USE_CASES.md
     about: Reproduce a manufacturing close or a subscription currency bridge before filing a report.
